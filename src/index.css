@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Montserrat:wght@300;500;900&display=swap');
+@import "tailwindcss";
+
+
+:root {
+  background-color: #0C0A09;
+  color: #FAFAF9;
+}
+
+body {
+  margin: 0;
+  background: #0C0A09;
+  overflow-x: hidden;
+  font-family: 'Montserrat', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+}
+
+/* Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 2px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0C0A09;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CA8A04;
+}
+
+#root {
+  width: 100%;
+}
+
+canvas {
+  touch-action: none;
+}
+
+/* Custom bold utility */
+.font-black {
+  font-weight: 900;
+}
+
+.tracking-tighter {
+  letter-spacing: -0.05em;
+}
