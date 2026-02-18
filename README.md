@@ -1,73 +1,46 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Project Documentation: React + Three.js + GSAP Scroll
 
-Currently, two official plugins are available:
+## Purpose
+The "Onyx & Gold" application is a premium luxury branding landing page designed to provide an immersive, high-end visual experience. It showcases a minimalist 3D product (a ring) that reacts dynamically as the user scrolls through themed narrative sections like "The Material" and "The Form".
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## High-Level Design (HLD)
 
-## React Compiler
+### 1. Architectural Pattern
+The application follows a **"Fixed Background, Scrollable Foreground"** pattern:
+- **Background:** A fixed Three.js Canvas that renders a 3D scene covering the entire viewport.
+- **Foreground:** Standard HTML/DOM elements that scroll over the 3D scene, providing context and trigger points for animations.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 2. Core Tech Stack
+- **Framework:** React 19 (SPA).
+- **3D Rendering:** Three.js integrated via `@react-three/fiber` and `@react-three/drei`.
+- **Animation Engine:** GSAP (GreenSock Animation Platform) with the `ScrollTrigger` plugin.
+- **Styling:** Tailwind CSS (v4) for responsive layout and high-contrast typography.
 
-## Expanding the ESLint configuration
+### 3. Integration Strategy
+GSAP acts as the "bridge" between the DOM's scroll progress and the Three.js scene's properties. By mapping scroll offsets to 3D transformations, the application achieves a seamless interactive storytelling experience.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Low-Level Design (LLD)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 1. Configuration-Driven Theming Engine
+The application uses a modular theming system defined in `src/types/theme.ts`:
+- **Theme Contracts:** Discriminated unions (`ONYX_GOLD`, `NEON_CORE`, `ZEN_STONE`) ensure strict type safety for geometry parameters, material properties, and color palettes.
+- **`ThemeEngine` Component:** A specialized Three.js component that:
+  - Subscribes to the theme state via Zustand.
+  - Dynamically swaps geometries (Torus, Icosahedron, Sphere) and materials (Standard, Distort) based on the active config.
+  - Maintains GSAP scroll transformations by targeting a parent `<group>` ref, allowing children to inherit position/rotation/scale during mid-page theme swaps.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### 2. State Management (Zustand)
+- **Store (`src/store/useThemeStore.ts`):** Manages the `activeThemeType` and `config` outside the standard React component tree.
+- **Performance:** Using Zustand's selective subscriptions (selectors) ensures that only necessary components re-render when the theme changes.
+- **Switcher UI:** A fixed `ThemeSwitcher` component provides global access to theme toggling.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 3. Component Structure
+- **`App.tsx`**: Main orchestrator, now dynamically styling the DOM overlay based on the theme config.
+- **`ThemeEngine`**: Handles all 3D object logic and GSAP integration.
+- **`ThemeSwitcher`**: Fixed UI component for theme selection.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 4. Scene Composition & Lighting
+- **Environment:** Uses `drei`'s `Environment` (studio preset) and `ContactShadows`.
+- **Atmosphere:** `Sparkles` and `Float` components.
+- **Lighting:** Theme-specific `pointLight` and `ambientLight` settings applied via the configuration engine.
